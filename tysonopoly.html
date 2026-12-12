@@ -24,14 +24,14 @@
     width:min(96vw,640px);aspect-ratio:1;margin:0 auto;background:rgba(0,0,0,.35);
     border:4px solid var(--ink);border-radius:20px;padding:6px;box-shadow:8px 8px 0 rgba(0,0,0,.45)}
   .cell{position:relative;background:#fff8ec;color:var(--ink);border:2px solid var(--ink);border-radius:8px;
-    padding:12px 1px 2px;font-size:clamp(7px,1.75vw,11px);font-weight:800;line-height:1.1;overflow:hidden;word-break:break-word;hyphens:auto;text-align:center;
+    padding:12px 1px 2px;font-size:clamp(6.5px,1.65vw,10.5px);font-weight:800;line-height:1.1;overflow:hidden;word-break:break-word;hyphens:auto;text-align:center;
     display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
   .cell .band{position:absolute;top:0;left:0;right:0;height:10px;border-bottom:2px solid var(--ink)}
   .cell .price{margin-top:auto;font-size:clamp(8px,2vw,11px);color:#6b4a00;font-weight:900}
   .cell.special{background:#ffe3a3}
   .cell.corner{background:var(--gold);font-size:clamp(8px,2vw,12px);justify-content:center;padding:2px 1px}
   .cell.ultimate{background:linear-gradient(160deg,#fff3d6,#ffd34d);box-shadow:inset 0 0 0 3px var(--red)}
-  .cell.ultimate .ult{color:var(--red);font-size:clamp(7px,1.9vw,10px);letter-spacing:.5px}
+  .cell.ultimate .ult{color:var(--red);font-size:clamp(6px,1.6vw,9px);letter-spacing:0}
   .cell.owned-tyson{box-shadow:inset 0 0 0 3px #7b2ff7}
   .cell.owned-coach{box-shadow:inset 0 0 0 3px var(--red)}
   .tokens{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;gap:3px;pointer-events:none}
@@ -48,14 +48,14 @@
   .pcard .cash{color:var(--gold-soft);font-weight:900;font-size:clamp(16px,4.4vw,24px)}
   .pcard .props{font-size:12px;color:#d9c8ff;font-weight:700}
   #dice{display:flex;gap:12px}
-  .die{width:clamp(44px,11vw,62px);height:clamp(44px,11vw,62px);background:#fff;color:var(--ink);border:3px solid var(--ink);
+  .die{width:clamp(38px,9.5vw,54px);height:clamp(38px,9.5vw,54px);background:#fff;color:var(--ink);border:3px solid var(--ink);
     border-radius:12px;display:grid;place-items:center;font-size:clamp(26px,7vw,38px);font-weight:900;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
   .die.rolling{animation:shake .12s infinite alternate}
   @keyframes shake{from{transform:rotate(-7deg) translateY(-2px)}to{transform:rotate(7deg) translateY(2px)}}
-  #message{font-size:clamp(15px,4vw,19px);font-weight:800;line-height:1.35;min-height:2.6em;color:#fff}
+  #message{font-size:clamp(13px,3.6vw,17px);font-weight:800;line-height:1.3;min-height:2.4em;color:#fff}
   .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
   button{font:inherit;font-weight:900;border:3px solid var(--ink);border-radius:14px;cursor:pointer;
-    padding:14px 22px;font-size:18px;box-shadow:4px 4px 0 rgba(0,0,0,.5);background:var(--gold);color:#241203}
+    padding:11px 20px;font-size:16px;box-shadow:4px 4px 0 rgba(0,0,0,.5);background:var(--gold);color:#241203}
   button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(0,0,0,.5)}
   button.alt{background:#fff;color:var(--ink)}
   button.danger{background:var(--red);color:#fff}
@@ -121,28 +121,28 @@
 var SPACES = [
   {type:"start",     name:"START",            sub:"Collect $200"},
   {type:"property",  name:"School Bus Stop",  price:60,  rent:8,   group:"brown",  color:"#8a5a2b"},
-  {type:"card",      name:"Mama's Commandments", short:"Mama's<br>Command-<br>ments"},
-  {type:"property",  name:"Tetherball Court", price:80,  rent:10,  group:"brown",  color:"#8a5a2b"},
+  {type:"card",      name:"Mama's Commandments", short:"Mama's<br>Com-<br>mand-<br>ments"},
+  {type:"property",  name:"Tetherball Court", short:"Tether-<br>ball Court", price:80,  rent:10,  group:"brown",  color:"#8a5a2b"},
   {type:"property",  name:"Bicycle Lane",     price:100, rent:14,  group:"sky",    color:"#3fa7d6"},
   {type:"property",  name:"Miss Birdie's Porch", price:120, rent:16, group:"sky", color:"#3fa7d6"},
   {type:"belt",      name:"THE BELT",         sub:"Just visiting"},
   {type:"property",  name:"Water War Park",   price:140, rent:20,  group:"pink",   color:"#e56399"},
-  {type:"card",      name:"Mama's Commandments", short:"Mama's<br>Command-<br>ments"},
-  {type:"property",  name:"Basketball Court", price:160, rent:24,  group:"pink",   color:"#e56399"},
+  {type:"card",      name:"Mama's Commandments", short:"Mama's<br>Com-<br>mand-<br>ments"},
+  {type:"property",  name:"Basketball Court", short:"Basket-<br>ball Court", price:160, rent:24,  group:"pink",   color:"#e56399"},
   {type:"property",  name:"Aunt Faye's House", price:180, rent:28, group:"orange", color:"#f08c21"},
   {type:"property",  name:"Texaco Run",       price:200, rent:34,  group:"orange", color:"#f08c21"},
   {type:"rest",      name:"COACH'S CORNER",   sub:"Two more!"},
   {type:"property",  name:"Corner Store",     price:220, rent:38,  group:"red",    color:"#c8102e"},
-  {type:"property",  name:"StreetTalk HQ",    price:240, rent:42,  group:"red",    color:"#c8102e"},
-  {type:"card",      name:"Mama's Commandments", short:"Mama's<br>Command-<br>ments"},
+  {type:"property",  name:"StreetTalk HQ", short:"Street-<br>Talk HQ",    price:240, rent:42,  group:"red",    color:"#c8102e"},
+  {type:"card",      name:"Mama's Commandments", short:"Mama's<br>Com-<br>mand-<br>ments"},
   {type:"property",  name:"Mama's Kitchen",   price:280, rent:52,  group:"yellow", color:"#f5b921"},
   {type:"property",  name:"QOS Effective Studios", price:320, rent:64, group:"yellow", color:"#f5b921"},
   {type:"goto-belt", name:"GO TO THE BELT",   sub:"Mama saw you!"},
   {type:"property",  name:"Family Reunion Yard", price:360, rent:76, group:"green", color:"#2e9e5b"},
-  {type:"card",      name:"Mama's Commandments", short:"Mama's<br>Command-<br>ments"},
+  {type:"card",      name:"Mama's Commandments", short:"Mama's<br>Com-<br>mand-<br>ments"},
   {type:"property",  name:"The Cookout",      price:400, rent:90,  group:"green",  color:"#2e9e5b"},
   {type:"property",  name:"Mama's House",     price:440, rent:105, group:"royal",  color:"#3b1470"},
-  {type:"property",  name:"Big Momma's House", price:500, rent:125, group:"royal", color:"#3b1470", ultimate:true}
+  {type:"property",  name:"Big Momma's House", short:"Big<br>Momma's<br>House", price:500, rent:125, group:"royal", color:"#3b1470", ultimate:true}
 ];
 var CARDS = [
   {text:"“Thou shalt not drink my 7UP!” Mama caught you. Pay $50.", effect:{money:-50}},
@@ -198,7 +198,7 @@ function buildBoard(){
     d.className = "cell" + (s.type!=="property" && s.type!=="card" ? " corner" : s.type==="card" ? " special" : "") + (s.ultimate ? " ultimate" : "");
     var html = "";
     if(s.type==="property") html += '<div class="band" style="background:'+s.color+'"></div>';
-    if(s.ultimate) html += '<div class="ult">★ ULTIMATE HOUSE ★</div>';
+    if(s.ultimate) html += '<div class="ult">★ULTIMATE★</div>';
     html += "<div>"+(s.short||s.name)+"</div>";
     if(s.sub) html += '<div style="font-weight:700;font-size:.92em">'+s.sub+"</div>";
     if(s.type==="property") html += '<div class="price">$'+s.price+"</div>";
