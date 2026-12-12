@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b0533">
+<meta name="description" content="Tysonopoly — the Tyson's Story board game. Win by being giving and kind. Morals and merit is what this game passively teaches.">
+<title>Tysonopoly — Tyson's Story Board Game</title>
+<style>
+  :root{--ink:#160826;--gold:#f5b921;--gold-soft:#ffe3a3;--red:#c8102e;--purple:#3b1470}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 50% 0%,#4b1d8f 0%,#24094d 45%,#120326 100%);min-height:100vh;padding:22px 12px 40px}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;
+    background-image:radial-gradient(#fff 1.6px,transparent 1.7px);background-size:22px 22px}
+  main{position:relative;max-width:680px;margin:0 auto;text-align:center}
+  .burst{display:inline-block;background:#fff3d6;color:var(--ink);font-weight:900;padding:7px 16px;border:3px solid var(--ink);
+    border-radius:999px;box-shadow:4px 4px 0 rgba(0,0,0,.5);transform:rotate(-2deg);font-size:15px}
+  h1{font-size:clamp(42px,11vw,68px);margin:12px 0 2px;letter-spacing:1px;line-height:1;
+    color:var(--gold);text-shadow:3px 3px 0 var(--red),6px 6px 0 rgba(0,0,0,.55)}
+  .sub{color:#e9dcff;font-size:18px;font-weight:700;margin:8px 0 18px;line-height:1.45}
+  /* Board: 7x7 grid, 24 perimeter spaces */
+  #board{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:4px;
+    width:min(96vw,640px);aspect-ratio:1;margin:0 auto;background:rgba(0,0,0,.35);
+    border:4px solid var(--ink);border-radius:20px;padding:6px;box-shadow:8px 8px 0 rgba(0,0,0,.45)}
+  .cell{position:relative;background:#fff8ec;color:var(--ink);border:2px solid var(--ink);border-radius:8px;
+    padding:14px 2px 3px;font-size:clamp(8px,2.1vw,12px);font-weight:800;line-height:1.15;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+  .cell .band{position:absolute;top:0;left:0;right:0;height:10px;border-bottom:2px solid var(--ink)}
+  .cell .price{margin-top:auto;font-size:clamp(8px,2vw,11px);color:#6b4a00;font-weight:900}
+  .cell.special{background:#ffe3a3}
+  .cell.corner{background:var(--gold);font-size:clamp(9px,2.4vw,14px);justify-content:center;padding-top:4px}
+  .cell.ultimate{background:linear-gradient(160deg,#fff3d6,#ffd34d);box-shadow:inset 0 0 0 3px var(--red)}
+  .cell.ultimate .ult{color:var(--red);font-size:clamp(7px,1.9vw,10px);letter-spacing:.5px}
+  .cell.owned-tyson{box-shadow:inset 0 0 0 3px #7b2ff7}
+  .cell.owned-coach{box-shadow:inset 0 0 0 3px var(--red)}
+  .tokens{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;gap:3px;pointer-events:none}
+  .token{width:20px;height:20px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:12px;font-weight:900;
+    display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+  .token.tyson{background:#7b2ff7}.token.coach{background:var(--red)}
+  /* Center panel */
+  #center{grid-row:2/7;grid-column:2/7;background:linear-gradient(160deg,#2a0a52,#180433);border:3px solid var(--ink);
+    border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden}
+  .players{display:flex;gap:10px;width:100%}
+  .pcard{flex:1;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.25);border-radius:14px;padding:8px 6px}
+  .pcard.active{border-color:var(--gold);background:rgba(245,185,33,.16)}
+  .pcard .who{font-weight:900;font-size:clamp(14px,3.6vw,19px)}
+  .pcard .cash{color:var(--gold-soft);font-weight:900;font-size:clamp(16px,4.4vw,24px)}
+  .pcard .props{font-size:12px;color:#d9c8ff;font-weight:700}
+  #dice{display:flex;gap:12px}
+  .die{width:clamp(44px,11vw,62px);height:clamp(44px,11vw,62px);background:#fff;color:var(--ink);border:3px solid var(--ink);
+    border-radius:12px;display:grid;place-items:center;font-size:clamp(26px,7vw,38px);font-weight:900;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+  .die.rolling{animation:shake .12s infinite alternate}
+  @keyframes shake{from{transform:rotate(-7deg) translateY(-2px)}to{transform:rotate(7deg) translateY(2px)}}
+  #message{font-size:clamp(15px,4vw,19px);font-weight:800;line-height:1.35;min-height:2.6em;color:#fff}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  button{font:inherit;font-weight:900;border:3px solid var(--ink);border-radius:14px;cursor:pointer;
+    padding:14px 22px;font-size:18px;box-shadow:4px 4px 0 rgba(0,0,0,.5);background:var(--gold);color:#241203}
+  button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(0,0,0,.5)}
+  button.alt{background:#fff;color:var(--ink)}
+  button.danger{background:var(--red);color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .hidden{display:none!important}
+  /* Log + footer */
+  #log{max-width:640px;margin:20px auto 0;text-align:left;background:rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.25);
+    border-radius:16px;padding:14px 18px;font-size:15px;line-height:1.55;color:#efe6ff;max-height:190px;overflow-y:auto}
+  #log div{padding:2px 0;border-bottom:1px dashed rgba(255,255,255,.14)}
+  #log div:last-child{border-bottom:none}
+  .rules{max-width:640px;margin:18px auto 0;color:#d9c8ff;font-size:15px;line-height:1.6;font-weight:600}
+  footer{margin-top:34px;color:#e9dcff;font-size:15px;line-height:1.7}
+  footer a{color:var(--gold-soft);font-weight:900}
+  .qr-box{margin:18px auto 0;max-width:220px;background:#fff;border:4px solid var(--ink);border-radius:16px;
+    padding:14px;box-shadow:6px 6px 0 rgba(0,0,0,.45)}
+  .qr-box img{width:100%;display:block;border-radius:8px}
+  .qr-box p{margin:10px 0 2px;color:var(--ink);font-weight:900;font-size:15px}
+  #winner{position:fixed;inset:0;background:rgba(10,2,26,.88);display:grid;place-items:center;z-index:10;padding:20px}
+  #winner .card{background:linear-gradient(160deg,#3b1470,#1d0640);border:4px solid var(--gold);border-radius:26px;
+    padding:36px 30px;text-align:center;max-width:440px;box-shadow:10px 10px 0 rgba(0,0,0,.5)}
+  #winner h2{font-size:clamp(32px,9vw,48px);margin:0 0 10px;color:var(--gold);text-shadow:3px 3px 0 var(--red)}
+  #winner p{font-size:19px;font-weight:700;line-height:1.5;color:#f2eaff}
+</style>
+</head>
+<body>
+<main>
+  <span class="burst">★ You vs Coach ★</span>
+  <h1>TYSONOPOLY</h1>
+  <p class="sub">Win by being <b>giving and kind</b> — first to 10 Kindness Hearts.<br><i>“Morals and merit is what this game passively teaches.”</i></p>
+
+  <div id="board" aria-label="Tysonopoly board"></div>
+
+  <div class="btns" style="margin-top:16px">
+    <button id="restartBtn" class="alt" type="button">↻ Restart game</button>
+  </div>
+
+  <div id="log" aria-label="Game log"></div>
+
+  <p class="rules"><b>How to play:</b> This ain't about bankrupting nobody. <b>First to 10 Kindness Hearts wins.</b> Earn hearts by giving: tap <b>Give $50</b> on your turn, share rent back when Coach pays you, help out on Mama's Commandments cards, rest and help a teammate at Coach's Corner, and land on <b>Big Momma's House</b> — the ultimate house, where she feeds everybody and both players gain a heart. Money is fuel for giving: buy spots, collect rent, pass Start for $200. If somebody runs low, the other player forgives the rest, earns a heart, and the game keeps going. Morals and merit is what this game passively teaches.</p>
+
+  <footer>
+    <div class="qr-box">
+      <img src="tysonopoly-qr.png" alt="QR code for Tysonopoly">
+      <p>Scan to play free!</p>
+    </div>
+    <p>Made with love by <b>QOS Effective Studios</b><br>
+    Back to the <a href="index.html">main hub &amp; store</a></p>
+  </footer>
+</main>
+
+<div id="winner" class="hidden" role="dialog" aria-label="Game over">
+  <div class="card">
+    <h2 id="winnerTitle">TYSON WINS!</h2>
+    <p id="winnerText"></p>
+    <button id="againBtn" type="button">▶ Play again</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Tysonopoly =================
+   Original Tyson's Story board game. 24 spaces, 2 players. */
+var SPACES = [
+  {type:"start",     name:"START",            sub:"Collect $200"},
+  {type:"property",  name:"School Bus Stop",  price:60,  rent:8,   group:"brown",  color:"#8a5a2b"},
+  {type:"card",      name:"Mama's Commandments"},
+  {type:"property",  name:"Tetherball Court", price:80,  rent:10,  group:"brown",  color:"#8a5a2b"},
+  {type:"property",  name:"Bicycle Lane",     price:100, rent:14,  group:"sky",    color:"#3fa7d6"},
+  {type:"property",  name:"Miss Birdie's Porch", price:120, rent:16, group:"sky", color:"#3fa7d6"},
+  {type:"belt",      name:"THE BELT",         sub:"Just visiting… or not"},
+  {type:"property",  name:"Water War Park",   price:140, rent:20,  group:"pink",   color:"#e56399"},
+  {type:"card",      name:"Mama's Commandments"},
+  {type:"property",  name:"Basketball Court", price:160, rent:24,  group:"pink",   color:"#e56399"},
+  {type:"property",  name:"Aunt Faye's House", price:180, rent:28, group:"orange", color:"#f08c21"},
+  {type:"property",  name:"Texaco Run",       price:200, rent:34,  group:"orange", color:"#f08c21"},
+  {type:"rest",      name:"COACH'S CORNER",   sub:"Free rest. Two more!"},
+  {type:"property",  name:"Corner Store",     price:220, rent:38,  group:"red",    color:"#c8102e"},
+  {type:"property",  name:"StreetTalk HQ",    price:240, rent:42,  group:"red",    color:"#c8102e"},
+  {type:"card",      name:"Mama's Commandments"},
+  {type:"property",  name:"Mama's Kitchen",   price:280, rent:52,  group:"yellow", color:"#f5b921"},
+  {type:"property",  name:"QOS Effective Studios", price:320, rent:64, group:"yellow", color:"#f5b921"},
+  {type:"goto-belt", name:"GO TO THE BELT",   sub:"Mama saw you!"},
+  {type:"property",  name:"Family Reunion Yard", price:360, rent:76, group:"green", color:"#2e9e5b"},
+  {type:"card",      name:"Mama's Commandments"},
+  {type:"property",  name:"The Cookout",      price:400, rent:90,  group:"green",  color:"#2e9e5b"},
+  {type:"property",  name:"Mama's House",     price:440, rent:105, group:"royal",  color:"#3b1470"},
+  {type:"property",  name:"Big Momma's House", price:500, rent:125, group:"royal", color:"#3b1470", ultimate:true}
+];
+var CARDS = [
+  {text:"“Thou shalt not drink my 7UP!” Mama caught you. Pay $50.", effect:{money:-50}},
+  {text:"“Thou shalt not touch my Mr. Goodbar!” Pay $40.", effect:{money:-40}},
+  {text:"Big Momma cooked! You shared your plate with everybody. Collect $100 and gain 1 Kindness Heart.", effect:{money:100, hearts:1}},
+  {text:"Coach said two more! Roll again.", effect:{extraTurn:true}},
+  {text:"School bus chase! Run back 3 spaces.", effect:{moveBack:3}},
+  {text:"Texaco candy run! You shared the candy with the whole block. Collect $75 and gain 1 Kindness Heart.", effect:{money:75, hearts:1}},
+  {text:"Belt! Mama don't play. Go to The Belt.", effect:{belt:true}},
+  {text:"Miss Birdie believes in you. You helped her carry groceries first. Collect $60 and gain 1 Kindness Heart.", effect:{money:60, hearts:1}},
+  {text:"Water war ambush! Your shoes are soaked. Pay $30.", effect:{money:-30}},
+  {text:"You shared somebody else's reel to the group first. Kindness comes back. Collect $80 and gain 1 Kindness Heart.", effect:{money:80, hearts:1}},
+  {text:"You helped a teammate up at tryouts. Coach noticed. Pay $20 for team snacks, gain 1 Kindness Heart.", effect:{money:-20, hearts:1}},
+  {text:"You mouthed off. Skip your next turn and think about it.", effect:{skip:true}}
+];
+var START_CASH = 1500, PASS_START = 200, BELT_FINE = 50, HEART_GOAL = 10, GIVE_AMOUNT = 50;
+
+/* Pure helpers (also used by tests) */
+function groupSpaces(group){ return SPACES.map(function(s,i){return s.group===group?i:-1;}).filter(function(i){return i>=0;}); }
+function rentFor(idx, owners){
+  var s = SPACES[idx], owner = owners[idx];
+  if(owner===null || owner===undefined) return 0;
+  var ownsAll = groupSpaces(s.group).every(function(i){ return owners[i]===owner; });
+  return ownsAll ? s.rent*2 : s.rent;
+}
+
+/* ================= Game state ================= */
+var players, owners, current, gameOver, busy, extraTurn, pendingBuy, pendingShare, gaveThisTurn;
+function freshState(){
+  players = [
+    {name:"Tyson", label:"You · Tyson", pos:0, cash:START_CASH, hearts:0, jailed:false, skip:false, human:true},
+    {name:"Coach", label:"Coach",       pos:0, cash:START_CASH, hearts:0, jailed:false, skip:false, human:false}
+  ];
+  owners = SPACES.map(function(){ return null; });
+  current = 0; gameOver = false; busy = false; extraTurn = false; pendingBuy = null; pendingShare = 0; gaveThisTurn = false;
+}
+
+/* ================= DOM ================= */
+var $ = function(id){ return document.getElementById(id); };
+var cellEls = [];
+function cellPos(i){ /* index -> [row,col] on 7x7 perimeter, clockwise from top-left */
+  if(i<=6) return [1, i+1];
+  if(i<=12) return [i-5, 7];
+  if(i<=18) return [7, 19-i];
+  return [25-i, 1];
+}
+function buildBoard(){
+  var board = $("board"); board.innerHTML = ""; cellEls = [];
+  SPACES.forEach(function(s,i){
+    var d = document.createElement("div");
+    var rc = cellPos(i);
+    d.style.gridRow = rc[0]; d.style.gridColumn = rc[1];
+    d.className = "cell" + (s.type!=="property" && s.type!=="card" ? " corner" : s.type==="card" ? " special" : "") + (s.ultimate ? " ultimate" : "");
+    var html = "";
+    if(s.type==="property") html += '<div class="band" style="background:'+s.color+'"></div>';
+    if(s.ultimate) html += '<div class="ult">★ ULTIMATE HOUSE ★</div>';
+    html += "<div>"+s.name+"</div>";
+    if(s.sub) html += '<div style="font-weight:700;font-size:.92em">'+s.sub+"</div>";
+    if(s.type==="property") html += '<div class="price">$'+s.price+"</div>";
+    html += '<div class="tokens"></div>';
+    d.innerHTML = html;
+    board.appendChild(d); cellEls.push(d);
+  });
+  var center = document.createElement("div");
+  center.id = "center";
+  center.innerHTML =
+    '<div class="players">' +
+      '<div class="pcard" id="pcard0"><div class="who">🟣 You · Tyson</div><div class="cash" id="cash0"></div><div class="props" id="props0"></div></div>' +
+      '<div class="pcard" id="pcard1"><div class="who">🔴 Coach</div><div class="cash" id="cash1"></div><div class="props" id="props1"></div></div>' +
+    "</div>" +
+    '<div id="dice"><div class="die" id="die1">?</div><div class="die" id="die2">?</div></div>' +
+    '<div id="message"></div>' +
+    '<div class="btns">' +
+      '<button id="rollBtn" type="button">🎲 Roll dice</button>' +
+      '<button id="buyBtn" type="button" class="hidden">Buy</button>' +
+      '<button id="passBtn" type="button" class="alt hidden">Pass</button>' +
+      '<button id="payBeltBtn" type="button" class="hidden">Pay $50 &amp; roll</button>' +
+      '<button id="skipBtn" type="button" class="alt hidden">Skip turn</button>' +
+      '<button id="giveBtn" type="button" class="hidden">❤ Give $50</button>' +
+      '<button id="shareBtn" type="button" class="hidden">❤ Share rent back</button>' +
+      '<button id="keepBtn" type="button" class="alt hidden">Keep it</button>' +
+      '<button id="endBtn" type="button" class="alt hidden">End turn →</button>' +
+    "</div>";
+  board.appendChild(center);
+  $("rollBtn").addEventListener("click", function(){ if(!busy && players[current].human) doRoll(); });
+  $("buyBtn").addEventListener("click", function(){ resolveBuy(true); });
+  $("passBtn").addEventListener("click", function(){ resolveBuy(false); });
+  $("payBeltBtn").addEventListener("click", function(){
+    var p = players[current];
+    if(p.cash < BELT_FINE){ say("Not enough cash to pay the fine!"); return; }
+    p.cash -= BELT_FINE; p.jailed = false;
+    log("Tyson paid $"+BELT_FINE+" and slipped out of The Belt.");
+    render(); doRoll();
+  });
+  $("skipBtn").addEventListener("click", function(){
+    players[current].jailed = false;
+    log("Tyson sat out a turn in The Belt. Lesson learned.");
+    finishTurn();
+  });
+  $("endBtn").addEventListener("click", function(){ if(!busy) finishTurn(); });
+  $("giveBtn").addEventListener("click", function(){
+    var p = players[current];
+    if(!p.human || gaveThisTurn || p.cash < GIVE_AMOUNT || gameOver) return;
+    gaveThisTurn = true;
+    p.cash -= GIVE_AMOUNT; players[1-current].cash += GIVE_AMOUNT;
+    log("Tyson gave $"+GIVE_AMOUNT+" to Coach, just because. That's how you win this game.");
+    say("You gave $"+GIVE_AMOUNT+". Kindness Heart earned!");
+    $("giveBtn").classList.add("hidden");
+    render(); gainHearts(p, 1);
+  });
+  $("shareBtn").addEventListener("click", function(){ resolveShare(true); });
+  $("keepBtn").addEventListener("click", function(){ resolveShare(false); });
+}
+function render(){
+  players.forEach(function(p,i){
+    $("cash"+i).textContent = "$"+p.cash;
+    var n = owners.filter(function(o){ return o===i; }).length;
+    $("props"+i).textContent = "❤ " + p.hearts + "/" + HEART_GOAL + " hearts · " + n + (n===1 ? " property" : " properties") + (p.jailed ? " · in The Belt" : "");
+    $("pcard"+i).classList.toggle("active", current===i && !gameOver);
+  });
+  cellEls.forEach(function(el,i){
+    el.classList.toggle("owned-tyson", owners[i]===0);
+    el.classList.toggle("owned-coach", owners[i]===1);
+    var t = el.querySelector(".tokens"); t.innerHTML = "";
+    players.forEach(function(p,pi){
+      if(p.pos===i){
+        var tok = document.createElement("div");
+        tok.className = "token " + (pi===0 ? "tyson" : "coach");
+        tok.textContent = pi===0 ? "T" : "C";
+        t.appendChild(tok);
+      }
+    });
+  });
+}
+function say(msg){ $("message").textContent = msg; }
+function log(msg){
+  var box = $("log"), d = document.createElement("div");
+  d.textContent = msg; box.insertBefore(d, box.firstChild);
+  while(box.children.length > 40) box.removeChild(box.lastChild);
+}
+function showButtons(ids){
+  ["rollBtn","buyBtn","passBtn","payBeltBtn","skipBtn","giveBtn","shareBtn","keepBtn","endBtn"].forEach(function(id){
+    $(id).classList.toggle("hidden", ids.indexOf(id) < 0);
+  });
+}
+
+/* ================= Flow ================= */
+function newGame(){
+  freshState();
+  buildBoard();
+  $("log").innerHTML = "";
+  $("winner").classList.add("hidden");
+  $("die1").textContent = "?"; $("die2").textContent = "?";
+  render();
+  log("New game! Tyson vs Coach. First to "+HEART_GOAL+" Kindness Hearts wins — giving is how you win. Big Momma's House is the ultimate house.");
+  startTurn();
+}
+function startTurn(){
+  if(gameOver) return;
+  gaveThisTurn = false;
+  var p = players[current];
+  render();
+  if(p.skip){
+    p.skip = false;
+    say(p.name + " has to sit this one out.");
+    log(p.name + " skipped a turn.");
+    if(p.human) showButtons(["endBtn"]); else setTimeout(finishTurn, 1100);
+    return;
+  }
+  if(p.jailed){
+    say(p.name + " is in The Belt! " + (p.human ? "Pay $"+BELT_FINE+" to roll, or skip the turn." : ""));
+    if(p.human){
+      showButtons(["payBeltBtn","skipBtn"]);
+      $("payBeltBtn").disabled = p.cash < BELT_FINE;
+    } else {
+      showButtons([]);
+      setTimeout(function(){
+        if(p.cash > 300){
+          p.cash -= BELT_FINE; p.jailed = false;
+          log("Coach paid $"+BELT_FINE+" and got out of The Belt. “Two more!”");
+          render(); doRoll();
+        } else {
+          p.jailed = false;
+          log("Coach sat out a turn in The Belt.");
+          finishTurn();
+        }
+      }, 1200);
+    }
+    return;
+  }
+  say(p.human ? "Your turn, Tyson. Roll the dice!" : "Coach's turn…");
+  if(p.human) showButtons(["rollBtn"]);
+  else { showButtons([]); setTimeout(doRoll, 1100); }
+}
+function doRoll(){
+  if(gameOver || busy) return;
+  busy = true; showButtons([]);
+  var p = players[current];
+  var d1 = $("die1"), d2 = $("die2");
+  d1.classList.add("rolling"); d2.classList.add("rolling");
+  var ticks = 0;
+  var iv = setInterval(function(){
+    d1.textContent = 1 + Math.floor(Math.random()*6);
+    d2.textContent = 1 + Math.floor(Math.random()*6);
+    if(++ticks >= 8){
+      clearInterval(iv);
+      d1.classList.remove("rolling"); d2.classList.remove("rolling");
+      var a = 1 + Math.floor(Math.random()*6), b = 1 + Math.floor(Math.random()*6);
+      d1.textContent = a; d2.textContent = b;
+      log(p.name + " rolled " + a + " + " + b + " = " + (a+b) + ".");
+      moveSteps(p, a+b, function(){ resolveLanding(p); });
+    }
+  }, 70);
+}
+function moveSteps(p, steps, done){
+  if(steps <= 0){ done(); return; }
+  p.pos = (p.pos + 1) % SPACES.length;
+  if(p.pos === 0){
+    p.cash += PASS_START;
+    log(p.name + " passed Start and collected $"+PASS_START+".");
+  }
+  render();
+  setTimeout(function(){ moveSteps(p, steps-1, done); }, 230);
+}
+function pay(p, toIdx, amount, reason){
+  /* Nobody goes broke in Tysonopoly. Short on cash? The other player
+     forgives the rest, earns a Kindness Heart, and the game goes on. */
+  if(p.cash >= amount){
+    p.cash -= amount;
+    if(toIdx !== null) players[toIdx].cash += amount;
+    render();
+    return true;
+  }
+  var paid = p.cash;
+  p.cash = 0;
+  if(toIdx !== null) players[toIdx].cash += paid;
+  var helper = toIdx !== null ? players[toIdx] : players[1 - players.indexOf(p)];
+  log(p.name + " came up short on " + reason + " ($"+amount+"). " + helper.name + " forgave the rest — that's kindness.");
+  p.cash += 100;
+  log("The block looked out: " + p.name + " got $100 to keep going. Nobody gets left behind.");
+  render();
+  gainHearts(helper, 1);
+  return true;
+}
+function gainHearts(p, n){
+  p.hearts += n;
+  log(p.name + " earned " + n + " Kindness Heart" + (n>1?"s":"") + " (❤ " + p.hearts + "/" + HEART_GOAL + ").");
+  render();
+  if(p.hearts >= HEART_GOAL && !gameOver) endGame(players.indexOf(p));
+}
+function resolveShare(yes){
+  if(!pendingShare) return;
+  var amount = pendingShare; pendingShare = 0;
+  var coach = players[current], tyson = players[0];
+  if(yes && tyson.cash >= amount){
+    tyson.cash -= amount; coach.cash += amount;
+    log("Tyson shared $" + amount + " of the rent back with Coach. Giving wins games.");
+    say("Shared $" + amount + " back. Kindness Heart earned!");
+    render(); gainHearts(tyson, 1);
+  } else {
+    log("Tyson kept the rent. No heart this time.");
+    say("Kept the rent.");
+  }
+  if(!gameOver) afterResolve(coach);
+}
+function resolveLanding(p){
+  var idx = p.pos, s = SPACES[idx], pi = players.indexOf(p);
+  say(p.name + " landed on " + s.name + ".");
+  if(s.type === "property"){
+    var owner = owners[idx];
+    if(s.ultimate){
+      log("Big Momma's House — she feeds everybody who walks in.");
+      gainHearts(p, 1);
+      if(owner !== null && owner !== pi) gainHearts(players[owner], 1);
+      if(gameOver) return;
+    }
+    if(owner === null){
+      if(p.cash >= s.price){
+        if(p.human){
+          pendingBuy = idx; busy = false;
+          say(s.name + " is for sale — $"+s.price+" (rent $"+s.rent+"). Buy it?");
+          $("buyBtn").textContent = "Buy for $"+s.price;
+          showButtons(["buyBtn","passBtn"]);
+          return;
+        }
+        setTimeout(function(){
+          if(p.cash >= s.price + 100 || s.ultimate){
+            p.cash -= s.price; owners[idx] = pi;
+            log("Coach bought " + s.name + " for $"+s.price+".");
+            say("Coach bought " + s.name + "!");
+          } else {
+            log("Coach passed on " + s.name + ".");
+            say("Coach passed on " + s.name + ".");
+          }
+          render(); afterResolve(p);
+        }, 900);
+        return;
+      }
+      log(p.name + " can't afford " + s.name + " ($"+s.price+").");
+      afterResolve(p); return;
+    }
+    if(owner === pi){
+      say("That's " + p.name + "'s own spot. Kick back.");
+      afterResolve(p); return;
+    }
+    var rent = rentFor(idx, owners);
+    var doubled = rent > s.rent;
+    log(p.name + " pays $" + rent + " rent to " + players[owner].name + " for " + s.name + (doubled ? " (whole color group — double rent!)" : "") + ".");
+    say("Rent due: $" + rent + " to " + players[owner].name + ".");
+    setTimeout(function(){
+      pay(p, owner, rent, "rent at " + s.name);
+      if(gameOver) return;
+      if(owner === 0 && !p.human && rent >= 20){
+        pendingShare = Math.floor(rent/2); busy = false;
+        say("Coach paid you $" + rent + " rent. Share $" + pendingShare + " back for a Kindness Heart?");
+        $("shareBtn").textContent = "❤ Share $" + pendingShare + " back";
+        showButtons(["shareBtn","keepBtn"]);
+        return;
+      }
+      afterResolve(p);
+    }, 800);
+    return;
+  }
+  if(s.type === "card"){
+    var card = CARDS[Math.floor(Math.random()*CARDS.length)];
+    log("Mama's Commandments: " + card.text);
+    say(card.text);
+    setTimeout(function(){ applyCard(p, card); }, 1100);
+    return;
+  }
+  if(s.type === "goto-belt"){
+    log(p.name + " got sent to The Belt!");
+    setTimeout(function(){ sendToBelt(p); afterResolve(p); }, 800);
+    return;
+  }
+  if(s.type === "belt"){ say(p.name + " is just visiting The Belt. Whew."); }
+  if(s.type === "rest"){ say("Coach's Corner. You helped a teammate with drills. Kindness Heart earned!"); gainHearts(p,1); if(gameOver) return; }
+  if(s.type === "start"){ say(p.name + " landed right on Start."); }
+  afterResolve(p);
+}
+function applyCard(p, card){
+  var e = card.effect;
+  if(e.money || e.hearts){
+    if(e.money > 0) p.cash += e.money;
+    else if(e.money < 0) pay(p, null, -e.money, "a Mama's Commandments card");
+    render();
+    if(e.hearts) gainHearts(p, e.hearts);
+    if(!gameOver) afterResolve(p);
+    return;
+  }
+  if(e.extraTurn){ extraTurn = true; afterResolve(p); return; }
+  if(e.skip){ p.skip = true; afterResolve(p); return; }
+  if(e.belt){ sendToBelt(p); afterResolve(p); return; }
+  if(e.moveBack){
+    p.pos = (p.pos - e.moveBack + SPACES.length) % SPACES.length;
+    render();
+    log(p.name + " moved back to " + SPACES[p.pos].name + ".");
+    resolveLanding(p);
+    return;
+  }
+  afterResolve(p);
+}
+function sendToBelt(p){
+  p.pos = 6; p.jailed = true; render();
+}
+function resolveBuy(yes){
+  if(pendingBuy === null) return;
+  var p = players[current], idx = pendingBuy, s = SPACES[idx];
+  pendingBuy = null;
+  if(yes && p.cash >= s.price){
+    p.cash -= s.price; owners[idx] = current;
+    log("Tyson bought " + s.name + " for $"+s.price+"!" + (s.ultimate ? " THE ULTIMATE HOUSE IS HIS!" : ""));
+    say("You own " + s.name + "!");
+  } else {
+    log("Tyson passed on " + s.name + ".");
+    say("Passed on " + s.name + ".");
+  }
+  render();
+  afterResolve(p);
+}
+function afterResolve(p){
+  busy = false;
+  if(gameOver) return;
+  render();
+  if(extraTurn){
+    extraTurn = false;
+    say(p.name + " gets another roll!");
+    if(p.human) showButtons(["rollBtn"]);
+    else { showButtons([]); setTimeout(doRoll, 1100); }
+    return;
+  }
+  if(p.human){
+    var ids = ["endBtn"];
+    if(!gaveThisTurn && p.cash >= GIVE_AMOUNT) ids.unshift("giveBtn");
+    showButtons(ids);
+    if(ids.length > 1) say($("message").textContent + " You can give $"+GIVE_AMOUNT+" for a Kindness Heart.");
+  } else {
+    showButtons([]);
+    setTimeout(function(){
+      if(!gameOver && !gaveThisTurn && p.cash > 450 && Math.random() < 0.55){
+        gaveThisTurn = true;
+        p.cash -= GIVE_AMOUNT; players[0].cash += GIVE_AMOUNT;
+        log("Coach gave $"+GIVE_AMOUNT+" to Tyson. “Take care of people, son.”");
+        say("Coach gave you $"+GIVE_AMOUNT+"!");
+        render(); gainHearts(p, 1);
+        if(gameOver) return;
+        setTimeout(finishTurn, 1100);
+      } else finishTurn();
+    }, 1100);
+  }
+}
+function finishTurn(){
+  if(gameOver) return;
+  current = 1 - current;
+  startTurn();
+}
+function endGame(winnerIdx){
+  gameOver = true; busy = false; showButtons([]);
+  var w = players[winnerIdx];
+  $("winnerTitle").textContent = w.human ? "TYSON WINS! ❤" : "COACH WINS! ❤";
+  $("winnerText").textContent = w.human
+    ? "First to "+HEART_GOAL+" Kindness Hearts! Tyson won by giving and being kind — Big Momma would be proud. Morals and merit is what this game passively teaches."
+    : "Coach reached "+HEART_GOAL+" Kindness Hearts first. He took care of people — now run it back and out-give him.";
+  $("winner").classList.remove("hidden");
+  log("Game over — " + w.name + " wins with ❤ " + w.hearts + " Kindness Hearts!");
+  render();
+}
+
+if(typeof document !== "undefined" && document.getElementById("board")){
+  $("restartBtn").addEventListener("click", newGame);
+  $("againBtn").addEventListener("click", newGame);
+  newGame();
+}
+if(typeof module !== "undefined" && module.exports){
+  module.exports = {SPACES:SPACES, CARDS:CARDS, rentFor:rentFor, groupSpaces:groupSpaces};
+}
+</script>
+</body>
+</html>
