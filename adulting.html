@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12081f">
+<meta name="description" content="Adulting — the first arc of Tyson's Story. Love, lessons, and getting catfished.">
+<title>Adulting — Tyson's Story</title>
+<style>
+  :root{
+    --bg:#12081f; --panel:#1d1030; --panel-2:#291743;
+    --gold:#f5b921; --gold-soft:#ffe08a; --red:#7b2d8b; --red-bright:#a855f7;
+    --ink:#f7f2ff; --muted:#c9b8e6; --line:#4a2f6e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -5%, rgba(123,45,139,.42) 0%, transparent 60%),
+      radial-gradient(circle, rgba(255,255,255,.05) 1.4px, transparent 1.5px) 0 0/24px 24px,
+      linear-gradient(180deg,#1e0f33 0%,var(--bg) 45%,#08030f 100%);
+    min-height:100vh;
+  }
+  .wrap{width:min(100%,980px);margin:0 auto;padding:26px 14px 48px}
+  header{text-align:center;padding:10px 4px 4px}
+  .kicker{
+    display:inline-block;color:var(--gold-soft);
+    font-weight:900;letter-spacing:.22em;font-size:12.5px;text-transform:uppercase;
+    padding:8px 18px;border:2px solid var(--gold);border-radius:999px;
+    background:rgba(245,185,33,.08);
+  }
+  h1{
+    margin:18px 0 4px;color:#fff;line-height:.95;
+    font-family:"Arial Black",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:clamp(42px,11vw,80px);font-weight:900;letter-spacing:-.01em;
+    text-transform:uppercase;
+    text-shadow:3px 3px 0 var(--red),7px 7px 0 rgba(0,0,0,.6);
+  }
+  h1 .talk{color:var(--gold)}
+  .subtitle{
+    margin:20px auto 6px;max-width:580px;
+    font-size:clamp(19px,5vw,25px);font-weight:800;line-height:1.4;color:var(--ink);
+  }
+  .subtitle .rule{display:block;width:72px;height:4px;margin:16px auto 0;background:var(--red);border-radius:2px}
+  .note{color:var(--muted);font-weight:600;margin:18px 0 4px;font-size:16px;line-height:1.55}
+
+  /* Player */
+  .player-shell{display:none;margin:24px auto 6px;max-width:440px}
+  .player-shell.open{display:block}
+  .player-frame{
+    position:relative;aspect-ratio:9/16;max-height:78vh;margin:0 auto;
+    background:#000;border:3px solid var(--gold);border-radius:20px;overflow:hidden;
+    box-shadow:0 0 0 4px #000,0 18px 44px rgba(0,0,0,.65);
+  }
+  .player-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .now-playing{
+    text-align:center;color:#fff;font-weight:900;font-size:clamp(20px,5.4vw,27px);
+    margin:16px 6px 2px;
+  }
+  .close-btn{
+    display:block;margin:14px auto 0;cursor:pointer;
+    background:var(--red);color:#fff;font:inherit;font-weight:900;font-size:18px;
+    padding:13px 30px;border:3px solid #000;border-radius:999px;
+    box-shadow:4px 4px 0 rgba(0,0,0,.7);min-height:56px;
+  }
+  .close-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(0,0,0,.7)}
+
+  /* Episode grid */
+  .grid{
+    display:grid;gap:18px;margin-top:30px;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  }
+  @media (min-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px}}
+  .card{
+    appearance:none;text-align:left;cursor:pointer;font:inherit;padding:0;
+    background:var(--panel);color:var(--ink);
+    border:2px solid var(--line);border-radius:20px;overflow:hidden;
+    box-shadow:0 12px 28px rgba(0,0,0,.55);transition:transform .12s ease,border-color .12s ease;
+    display:flex;flex-direction:column;min-height:44px;
+  }
+  .card:hover{transform:translateY(-3px);border-color:var(--gold)}
+  .card:active{transform:translate(1px,2px)}
+  .card:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+  .thumb{position:relative;aspect-ratio:3/4;background:#000;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.92) contrast(1.04)}
+  .play{
+    position:absolute;inset:0;display:grid;place-items:center;
+    background:linear-gradient(180deg,transparent 48%,rgba(0,0,0,.62));
+  }
+  .play span{
+    width:66px;height:66px;border-radius:50%;display:grid;place-items:center;
+    background:var(--red);border:3px solid #fff;color:#fff;
+    font-size:28px;padding-left:5px;box-shadow:0 8px 22px rgba(0,0,0,.65);
+  }
+  .badge{
+    position:absolute;top:10px;left:10px;background:#000;color:var(--gold-soft);
+    font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;
+    padding:6px 12px;border:2px solid var(--gold);border-radius:999px;
+  }
+  .card-body{padding:14px 15px 17px;background:linear-gradient(180deg,var(--panel-2),var(--panel))}
+  .card-title{display:block;font-size:19px;font-weight:900;line-height:1.22}
+  .card-sub{display:block;margin-top:7px;color:var(--muted);font-size:14.5px;font-weight:600;line-height:1.4}
+
+  footer{margin-top:44px;text-align:center;color:var(--muted);font-size:15px;line-height:1.7}
+  footer a{color:var(--gold-soft);font-weight:900}
+  .qr-box{margin:22px auto 0;max-width:240px;background:#fff;border:3px solid var(--gold);
+    border-radius:20px;padding:16px;box-shadow:0 14px 32px rgba(0,0,0,.6)}
+  .qr-box img{width:100%;display:block;border-radius:8px}
+  .qr-box p{margin:10px 0 2px;color:#141418;font-weight:900;font-size:15px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <span class="kicker">Tyson's Story</span>
+    <h1><span class="talk">Adulting</span></h1>
+    <p class="subtitle">Where it all started. The first arc — love, lessons, and getting catfished.<span class="rule"></span></p>
+    <p class="note">Before the childhood chapters, Tyson was out here grown and learning the hard way. Start at the pilot and watch it unfold.</p>
+  </header>
+
+  <section class="player-shell" id="playerShell" aria-live="polite">
+    <div class="player-frame" id="playerFrame"></div>
+    <p class="now-playing" id="nowPlaying"></p>
+    <button class="close-btn" id="closeBtn" type="button">✕ Close episode</button>
+  </section>
+
+  <section class="grid" id="grid" aria-label="Adulting episodes"></section>
+
+  <footer>
+    <div class="qr-box">
+      <img src="adulting-qr.png" alt="QR code for Adulting episodes">
+      <p>Scan to share Adulting</p>
+    </div>
+    <p>By <b>QOS Effective Studios</b><br>
+    Back to the <a href="index.html">main hub &amp; store</a></p>
+  </footer>
+</main>
+
+<script>
+  /* ============================================================
+     EPISODES — add an Adulting episode by adding one line:
+     { title, sub, badge, youtubeId }
+     ============================================================ */
+  const EPISODES = [
+    { title: "The Tagalong", sub: "The pilot. Where Tyson's Story began.", badge: "Ep. 001 · Pilot", youtubeId: "KIRlounNQeo" },
+    { title: "The Reveal", sub: "The catfish story takes a turn.", badge: "Ep. 002", youtubeId: "1_cp2vdwcp8" },
+    { title: "Catfish Story — Extended Cut", sub: "The catfish story, extended cut.", badge: "Ep. 003", youtubeId: "OFYy2ePS_-g" },
+    { title: "Try It Again", sub: "Brotherly bond — and trying again.", badge: "Ep. 004", youtubeId: "fkiPnbQBGaQ" }
+  ];
+
+  const grid = document.getElementById('grid');
+  const shell = document.getElementById('playerShell');
+  const frame = document.getElementById('playerFrame');
+  const nowPlaying = document.getElementById('nowPlaying');
+
+  function renderEpisodes(list, target) {
+    list.forEach(function (ep) {
+      const card = document.createElement('button');
+      card.className = 'card';
+      card.type = 'button';
+      card.setAttribute('aria-label', 'Watch ' + ep.title);
+      card.innerHTML =
+        '<span class="thumb">' +
+          '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + ep.youtubeId + '/hqdefault.jpg">' +
+          (ep.badge ? '<span class="badge">' + ep.badge + '</span>' : '') +
+          '<span class="play"><span>▶</span></span>' +
+        '</span>' +
+        '<span class="card-body">' +
+          '<span class="card-title">' + ep.title + '</span>' +
+          '<span class="card-sub">' + ep.sub + '</span>' +
+        '</span>';
+      card.addEventListener('click', function () { play(ep); });
+      target.appendChild(card);
+    });
+  }
+  renderEpisodes(EPISODES, grid);
+
+  function play(ep) {
+    frame.innerHTML =
+      '<iframe src="https://www.youtube-nocookie.com/embed/' + ep.youtubeId +
+      '?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="' + ep.title +
+      '" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+    nowPlaying.textContent = '▶ Now playing: ' + ep.title;
+    shell.classList.add('open');
+    shell.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.getElementById('closeBtn').addEventListener('click', function () {
+    frame.innerHTML = '';
+    shell.classList.remove('open');
+    document.getElementById('grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>
+</body>
+</html>
