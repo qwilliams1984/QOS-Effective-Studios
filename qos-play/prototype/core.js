@@ -12,6 +12,8 @@ export const CATALOG=[
 export const PASS={id:'standard-24h',title:'Standard Catalog — 24 Hours',priceCents:100,hours:24,includesTier:'standard'};
 export function createState(){return{orders:[],entitlements:[],events:[],visitors:new Set(),previewViews:0}}
 export function createOrder(state,{userId,itemId,kind='item',now=Date.now()}){
+ if(typeof userId!=='string'||!userId.trim()) throw new Error('missing_customer');
+ if(!['item','pass'].includes(kind)) throw new Error('invalid_kind');
  const product=kind==='pass'?PASS:CATALOG.find(x=>x.id===itemId);
  if(!product||product.disabled) throw new Error('unavailable');
  const order={id:`ord_${state.orders.length+1}`,userId,itemId:product.id,kind,amountCents:product.priceCents,status:'pending',createdAt:now,provider:'sandbox'};
@@ -20,10 +22,13 @@ export function createOrder(state,{userId,itemId,kind='item',now=Date.now()}){
 // Access is granted ONLY here: a verified provider webhook, never a browser redirect.
 export function handleVerifiedWebhook(state,event,{signatureValid,now=Date.now()}={}){
  if(!signatureValid) return {ok:false,reason:'bad_signature'};
+ if(!event||typeof event.id!=='string'||!event.id.trim()) return {ok:false,reason:'invalid_event'};
  const order=state.orders.find(o=>o.id===event.orderId); if(!order) return {ok:false,reason:'unknown_order'};
  if(state.events.some(e=>e.id===event.id)) return {ok:true,duplicate:true}; // idempotent
  state.events.push(event);
  if(event.type==='payment.succeeded'&&event.amountCents===order.amountCents){
+   if(order.status==='paid') return {ok:true,duplicate:true};
+   if(order.status!=='pending') return {ok:false,reason:'terminal_order'};
    order.status='paid';order.paidAt=now;
    const hours=order.kind==='pass'?24:24; // Phase 1: item rental window also 24h (decision flagged)
    const ent={id:`ent_${state.entitlements.length+1}`,userId:order.userId,orderId:order.id,kind:order.kind,itemId:order.itemId,startsAt:now,expiresAt:now+hours*3600e3,revokedAt:null};
