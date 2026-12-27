@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QOS Play — Sandbox Prototype</title>
+<style>body{margin:0;font-family:system-ui;background:#0b1020;color:#fff}header{padding:20px;background:linear-gradient(135deg,#101a3a,#3a2a05)}h1{margin:0;color:#f5c542}.sub{opacity:.85}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:16px}.card{background:#161e38;border-radius:14px;padding:14px}.art{font-size:54px;text-align:center;padding:24px;background:#0e1530;border-radius:10px}button{background:#f5c542;border:0;padding:10px 12px;border-radius:9px;font-weight:700;width:100%;margin-top:8px}.ghost{background:#26315c;color:#fff}.badge{font-size:11px;background:#26315c;padding:3px 7px;border-radius:99px}#log{white-space:pre-wrap;background:#050814;margin:16px;padding:14px;border-radius:12px;font-size:13px}a{color:#f5c542}</style>
+<header><h1>QOS PLAY</h1><div class="sub">Sandbox only — no live payment. Rent one for $0.25 or standard catalog 24 hours for $1. Premium sold separately. No subscription. No auto-renewal.</div>
+<p><button onclick="buyPass()">▶ $1 Standard Catalog — 24 Hours</button></p></header>
+<main class="grid" id="grid"></main><section id="log">Preview is free. Access unlocks only after verified payment confirmation (simulated webhook), never from a redirect alone.</section>
+<script type="module">
+import {CATALOG,createState,createOrder,handleVerifiedWebhook,canAccess,remainingMs,adminMetrics} from './core.js';
+let s=createState();s.visitors.add('demo-user');const log=m=>document.querySelector('#log').textContent=m;
+function render(){grid.innerHTML=CATALOG.map(x=>`<article class="card"><div class="art">${x.art}</div><h3>${x.title}</h3>
+<span class="badge">${x.category}</span> <span class="badge">${x.rating}</span> <span class="badge">${x.tier}</span>
+<p>${x.runtimeSec?Math.round(x.runtimeSec/60*10)/10+' min':'Digital comic'} · Preview ${x.previewSec}s</p>
+<button class="ghost" onclick="preview('${x.id}')">Free preview</button>
+<button ${x.disabled?'disabled':''} onclick="buy('${x.id}')">${x.disabled?'Coming later':canAccess(s,'demo-user',x.id)?'▶ Watch — '+Math.ceil(remainingMs(s,'demo-user',x.id)/60000)+' min left':'Rent $'+(x.priceCents/100).toFixed(2)}</button></article>`).join('')}
+window.preview=id=>{s.previewViews++;log('Free preview playing (sandbox placeholder — no media stored here): '+id);render()};
+window.buy=id=>{if(canAccess(s,'demo-user',id))return log('Secure playback would request a short-lived signed token now. No permanent media link is exposed.');
+ const o=createOrder(s,{userId:'demo-user',itemId:id});log('Order pending. Browser return alone does NOT unlock…');
+ setTimeout(()=>{handleVerifiedWebhook(s,{id:'evt'+Date.now(),type:'payment.succeeded',orderId:o.id,amountCents:o.amountCents},{signatureValid:true});
+ log('Verified payment webhook received → entitlement granted.\nAdmin: '+JSON.stringify(adminMetrics(s),null,2));render()},700);render()};
+window.buyPass=()=>{const o=createOrder(s,{userId:'demo-user',kind:'pass'});
+ setTimeout(()=>{handleVerifiedWebhook(s,{id:'evt'+Date.now(),type:'payment.succeeded',orderId:o.id,amountCents:100},{signatureValid:true});
+ log('24-hour standard pass active. Premium remains separate.\nAdmin: '+JSON.stringify(adminMetrics(s),null,2));render()},700)};
+render();
+</script></html>
