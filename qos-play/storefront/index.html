@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090e">
+<meta name="robots" content="noindex,nofollow">
+<title>QOS PLAY — Your entertainment. Your choice.</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a class="skip" href="#catalog">Skip to catalog</a>
+<header class="header">
+  <a href="./" class="brand" aria-label="QOS Play home"><span>QOS</span> <b>PLAY</b><i></i></a>
+  <nav aria-label="Main navigation" class="nav"><button data-filter="All" class="active" aria-pressed="true">Home</button><button data-filter="Watch" aria-pressed="false">Watch</button><button data-filter="Listen" aria-pressed="false">Listen</button><button data-filter="Read" aria-pressed="false">Read</button></nav>
+  <div class="header-tools"><button class="icon-btn" id="toggle-search" aria-label="Search catalog" aria-expanded="false">⌕</button><button class="list-btn" id="my-list">My list <span id="list-count">0</span></button><button id="pass-button" class="pass-btn">Day pass <span>$1</span></button></div>
+</header>
+<div class="devbar"><span class="status-dot"></span> Development preview <span class="dev-separator">·</span> No real payments or live rentals</div>
+<main>
+  <section class="hero" aria-labelledby="featured-title">
+    <div class="hero-image"></div>
+    <div class="hero-copy">
+      <div class="eyebrow"><span></span> QOS ORIGINAL SPOTLIGHT</div>
+      <h1 id="featured-title">TYSON’S<br>STORY<span>.</span></h1>
+      <p class="subtitle">Before I Became Me</p>
+      <p class="hero-meta">Original memoir <span></span> Family &amp; nostalgia <span></span> Human-narrated</p>
+      <p class="hero-desc">Real memories. Unforgettable family moments. Revisit the laughter, lessons and love that shaped Quinton Williams.</p>
+      <div class="actions">
+        <button class="gold-btn" data-open="podcast"><b>▶</b> Listen now</button>
+        <button class="outline-btn" data-open="sunday-best">Explore the series <span aria-hidden="true">→</span></button>
+      </div>
+      <p class="hero-note">Written and narrated by Quinton Williams. AI-assisted illustrations.</p>
+    </div>
+    <div class="hero-caption">TYSON’S STORY <span>•</span> BIG MAMA TRIBUTE ART</div>
+  </section>
+  <section class="catalog-section" id="catalog" aria-labelledby="catalog-heading">
+    <div class="section-heading"><div><h2 id="catalog-heading">Explore the catalog</h2><p>Choose what you want. No subscription.</p></div><button class="text-btn" data-filter="All">View all ↗</button></div>
+    <div class="catalog-controls">
+      <div class="pills" aria-label="Filter catalog"><button data-filter="All" class="active" aria-pressed="true">All</button><button data-filter="Watch" aria-pressed="false">Series &amp; Shorts</button><button data-filter="Listen" aria-pressed="false">Podcasts</button><button data-filter="Read" aria-pressed="false">Comics</button><button data-filter="Saved" aria-pressed="false">My list</button></div>
+      <label class="search-box" for="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search titles" autocomplete="off"><button id="clear-search" aria-label="Clear search" hidden>×</button></label>
+    </div>
+    <p id="result-count" aria-live="polite" class="sr-only"></p>
+    <div class="catalog-grid" id="cards"></div>
+    <div id="empty" class="empty" hidden><h3>No titles found</h3><p>Try another search or browse the full catalog.</p><button class="gold-btn" id="reset-filter">Show all titles</button></div>
+  </section>
+  <section class="membership-strip" aria-label="Pay as you go">
+    <div class="coin" aria-hidden="true">25<span>¢</span></div>
+    <div class="strip-copy"><h2>Entertainment on your terms.</h2><p>Try a quarter rental or a one-time standard day pass in the demo. No recurring charges.</p></div>
+    <button id="day-pass" class="outline-btn">Explore $1 day pass →</button>
+  </section>
+  <section class="roadmap"><h2>What's next for QOS Play</h2><div class="roadmap-grid"><article><h3>Arcade</h3><p>Developer-approved pay-per-play gaming.</p></article><article><h3>Gift cards</h3><p>Prepaid entertainment credit, no auto-renewal.</p></article><article><h3>Rights Exchange</h3><p>Voluntary licensing and negotiated royalties.</p></article></div><p class="roadmap-note">Planned features — not available in this preview.</p></section>
+</main>
+<footer><a class="brand small" href="./"><span>QOS</span> <b>PLAY</b></a><p>For creators, by creators. <span>© QOS Effective Studios</span></p><a href="https://qos-effective-studios.square.site/" target="_blank" rel="noopener noreferrer">Studio storefront ↗</a></footer>
+<dialog id="detail" aria-labelledby="dialog-title"><div class="dialog-inner"><button class="close" id="close-dialog" aria-label="Close details">×</button><div id="dialog-body"></div></div></dialog>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
